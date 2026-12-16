@@ -1,15 +1,24 @@
-#!/usr/bin/env python3
-"""One Spreadsheet Formula That Saves an Hour."""
-from pathlib import Path
+import os
 
-TEXT = 'Google Sheets: every order ID for one customer, in one cell.\n=IFERROR(TEXTJOIN(", ",TRUE,FILTER($B$2:$B$1000,$A$2:$A$1000=D2)),"none")\nExample (A=customer, B=order, D2=Ana):\nAna | 1042\nBen | 1051\nAna | 1077\nResult: 1042, 1077\nWhen to use: put a customer list in column D, copy the formula down, and a thousand-row order log becomes a per-customer summary in seconds — no filtering, copying or re-pasting.\nError checklist: D2 must match column A exactly (trailing spaces break it; clean names with TRIM); raise the $1000 cap before data outgrows it, or new orders silently vanish; "none" means no match, not a broken formula.'
+TEXT = """Stop hunting duplicate invoice IDs by eye. Put this in C2 and fill down:
 
+=IF(COUNTIF($A$2:A2,A2)>1,"DUPLICATE - check row "&MATCH(A2,$A$2:A2,0)+1,"ok")
 
-def emit() -> None:
-    out = Path("/output/entry.txt")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(TEXT, encoding="utf-8")
+Example:
+A2 INV-104 | C2 ok
+A3 INV-107 | C2 ok
+A4 INV-104 | C2 DUPLICATE - check row 2
 
+Use it when merging exports or payment lists, before you pay anyone twice. Only repeats get flagged; the original stays clean.
 
-if __name__ == "__main__":
-    emit()
+Error checklist:
+- #VALUE! - IDs stored as text vs numbers; clean with VALUE or TRIM so both sides match.
+- False duplicates - trailing spaces; wrap A2 in TRIM inside COUNTIF and MATCH.
+- Everything flagged - anchoring is wrong; first $A$2 stays fixed, second A2 must move.
+- Slow sheet - fill only used rows, not the whole column.
+
+An hour of squinting becomes one filter on the word DUPLICATE."""
+
+os.makedirs("/output", exist_ok=True)
+with open("/output/entry.txt", "w", encoding="utf-8") as f:
+    f.write(TEXT)

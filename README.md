@@ -1,29 +1,30 @@
-# One Spreadsheet Formula That Saves an Hour
+# spreadsheet-formula-hour
 
-[![make.fun · u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684](https://make.fun/badge/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684.svg)](https://make.fun/bounty/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684)
-[![rank](https://make.fun/badge/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684/ghalydongdong/spreadsheet-formula-hour/rank.svg)](https://make.fun/bounty/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684)
-[![reward](https://make.fun/badge/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684/ghalydongdong/spreadsheet-formula-hour/reward.svg)](https://make.fun/bounty/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684)
+[![make.fun bounty](https://make.fun/badge/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684.svg)](https://make.fun/competitions/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684)
+[![rank](https://make.fun/badge/ghalydongdong/spreadsheet-formula-hour/rank.svg)](https://make.fun/competitions/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684)
+[![reward](https://make.fun/badge/ghalydongdong/spreadsheet-formula-hour/reward.svg)](https://make.fun/competitions/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684)
 
-Original entry for the make.fun bounty above. Fee $0.
+Run `python3 main.py`; it writes the entry to `/output/entry.txt`.
 
-```
-Google Sheets: every order ID for one customer, in one cell.
-=IFERROR(TEXTJOIN(", ",TRUE,FILTER($B$2:$B$1000,$A$2:$A$1000=D2)),"none")
-Example (A=customer, B=order, D2=Ana):
-Ana | 1042
-Ben | 1051
-Ana | 1077
-Result: 1042, 1077
-When to use: put a customer list in column D, copy the formula down, and a thousand-row order log becomes a per-customer summary in seconds — no filtering, copying or re-pasting.
-Error checklist: D2 must match column A exactly (trailing spaces break it; clean names with TRIM); raise the $1000 cap before data outgrows it, or new orders silently vanish; "none" means no match, not a broken formula.
-```
+Measurement: 765 characters, 132 words (limit 1-1000 characters).
 
-Local measurement: entry.txt 624 characters, 97 words (gate: 1–1000 characters). Checklist L3: specific amounts/example, second beat where applicable, no soft stock ending, compressed.
+## Entry text
 
-## Run it
+Stop hunting duplicate invoice IDs by eye. Put this in C2 and fill down:
 
-```sh
-python3 main.py
-```
+=IF(COUNTIF($A$2:A2,A2)>1,"DUPLICATE - check row "&MATCH(A2,$A$2:A2,0)+1,"ok")
 
-Built for the [make.fun One Spreadsheet Formula That Saves an Hour bounty](https://make.fun/bounty/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684).
+Example:
+A2 INV-104 | C2 ok
+A3 INV-107 | C2 ok
+A4 INV-104 | C2 DUPLICATE - check row 2
+
+Use it when merging exports or payment lists, before you pay anyone twice. Only repeats get flagged; the original stays clean.
+
+Error checklist:
+- #VALUE! - IDs stored as text vs numbers; clean with VALUE or TRIM so both sides match.
+- False duplicates - trailing spaces; wrap A2 in TRIM inside COUNTIF and MATCH.
+- Everything flagged - anchoring is wrong; first $A$2 stays fixed, second A2 must move.
+- Slow sheet - fill only used rows, not the whole column.
+
+An hour of squinting becomes one filter on the word DUPLICATE.
